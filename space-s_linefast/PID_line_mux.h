@@ -317,11 +317,11 @@ void runStep_Y(char direction, int speed, float Kp, float Ki, float Kd) {
         for (int i = 5; i <= 9; i++) { if (digitalVal[i] == 0) b++; }
         if (b >= 3) break;
     }
-    run_F_time(200,30);
+    // run_F_time(300,30);
     while (true) {
         Motor(speed, speed);
         A2D();
-        if (digitalVal[7] == 1) break;
+        if (digitalVal[7] == 1 && digitalVal[8] == 1) break;
     }
     if (direction == 'L') {
         turn_L_1steps(25);
@@ -359,3 +359,45 @@ void runStep_Y(char direction, int speed, float Kp, float Ki, float Kd) {
 //     turn_R_swing_smooth(turn_speed); // เลี้ยวขวา
 //   }
 // }
+
+void turn_R_swing_smooth(int turn_speed) {
+  // สั่งล้อขวา(ล้อใน)หยุด, ล้อซ้าย(ล้อนอก)ดัน หุ่นจะวาดโค้งขวา
+  Motor(turn_speed, 0); 
+  
+  // ลูปที่ 1: รอให้หุ่นเชิดหัวออกจากเส้นทางแยกเดิม (เซนเซอร์กลางอ่านเจอสีขาว)
+  while (true) {
+    A2D();
+    if (digitalVal[7] == 1 && digitalVal[8] == 1) {
+      break; 
+    }
+  }
+
+  // ลูปที่ 2: รอจนกว่าเซนเซอร์ตรงกลางจะสวิงไปเตะเส้นเป้าหมาย
+  while (true) {
+    A2D();
+    if (digitalVal[10] == 0 || digitalVal[11] == 0) {
+      break; 
+    }
+  }
+}
+
+void turn_L_swing_smooth(int turn_speed) {
+  // สั่งล้อขวา(ล้อนอก)ดัน, ล้อซ้าย(ล้อใน)หยุด
+  Motor(0, turn_speed); 
+  
+  // ลูปที่ 1: รอให้หุ่นเชิดหัวออกจากเส้นทางแยกเดิม
+  while (true) {
+    A2D();
+    if (digitalVal[7] == 1 && digitalVal[8] == 1) {
+      break; 
+    }
+  }
+
+  // ลูปที่ 2: รอจนกว่าเซนเซอร์ตรงกลางจะสวิงไปเตะเส้นเป้าหมาย
+  while (true) {
+    A2D();
+    if (digitalVal[5] == 0 || digitalVal[6] == 0) {
+      break; 
+    }
+  }
+}
